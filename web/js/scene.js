@@ -17,6 +17,7 @@ import {
 import { createStarEffects } from './effects.js';
 import { createSantaSystem } from './santa.js';
 import { computeFraming } from './framing.js';
+import { dragToRotation } from './rotation.js';
 
 const TREE_COUNT = 36000;
 const SEA_COUNT = 38000;
@@ -323,6 +324,20 @@ export function createStarlightScene(container, onPhotoClick) {
     zoom: framing.distance, targetZoom: framing.distance, autoSpin: true,
     beat: 0, bass: 0, mid: 0, treble: 0,
   };
+  let flipped = false;
+  // 画面翻转：相机绕视线滚转 180°，整幅 3D 画面上下颠倒，UI/文字保持正向。
+  // 相机 up 取反后，每帧的 lookAt 都会得到与原姿态恰好相差 180° 滚转的相机基。
+  function setFlip(flip) {
+    flipped = Boolean(flip);
+    camera.up.set(0, flipped ? -1 : 1, 0);
+    camera.lookAt(0, framing.lookAtY, 0);
+  }
+  // 触摸拖拽增量：方向与俯仰范围由 rotation.js 按视觉方向换算。
+  function rotateBy(dx, dy) {
+    const next = dragToRotation({ dx, dy, flip: flipped, rotX: ctrl.targetRotX });
+    ctrl.targetRotY += next.dRotY;
+    ctrl.targetRotX = next.rotX;
+  }
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   function hitTestPhoto(clientX, clientY) {
     if (!photosVisible) return false;
@@ -409,7 +424,7 @@ export function createStarlightScene(container, onPhotoClick) {
     veil.update(elapsed, grow);
 
     // 缓缓优雅自转
-    if (ctrl.autoSpin) ctrl.targetRotY += dt * (introTime < LEAD_END ? 0.12 : 0.16);
+    if (ctrl.autoSpin) ctrl.targetRotY += dt * (introTime < LEAD_END ? 0.12 : 0.16) * (flipped ? -1 : 1);
     ctrl.rotY += (ctrl.targetRotY - ctrl.rotY) * 0.08;
     ctrl.rotX += (ctrl.targetRotX - ctrl.rotX) * 0.08;
     ctrl.zoom += (ctrl.targetZoom - ctrl.zoom) * 0.08;
@@ -448,7 +463,7 @@ export function createStarlightScene(container, onPhotoClick) {
   console.info('[starlight] scene-ready');
 
   return {
-    setTheme, setShape, setPhotosVisible, setPhotoHiddenIndex, getPhotoScreenOffset, replayIntro, skipIntro, rebuildPhotos,
+    setTheme, setShape, setFlip, rotateBy, setPhotosVisible, setPhotoHiddenIndex, getPhotoScreenOffset, replayIntro, skipIntro, rebuildPhotos,
     triggerDiamondRain: () => effects.triggerDiamondRain(8.0),
     triggerSanta: () => santa.launchSanta(),
     spawnFirework: () => effects.spawnFirework(),

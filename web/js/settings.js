@@ -3,13 +3,13 @@ import { THEMES } from './config.js';
 
 export const THEME_KEYS = Object.keys(THEMES);
 export const SETTINGS_KEY = 'starlight.settings.v1';
-export const DEFAULT_SETTINGS = Object.freeze({ theme: 'silver' });
+export const DEFAULT_SETTINGS = Object.freeze({ theme: 'silver', flip: false });
 
 export function normalizeSettings(raw) {
-  const theme = raw && typeof raw === 'object' && THEME_KEYS.includes(raw.theme)
-    ? raw.theme
-    : DEFAULT_SETTINGS.theme;
-  return { theme };
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const theme = THEME_KEYS.includes(source.theme) ? source.theme : DEFAULT_SETTINGS.theme;
+  const flip = typeof source.flip === 'boolean' ? source.flip : DEFAULT_SETTINGS.flip;
+  return { theme, flip };
 }
 
 export function loadSettings(storage = globalThis.localStorage) {

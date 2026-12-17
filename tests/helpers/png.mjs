@@ -79,21 +79,87 @@ export function decodePng(buffer) {
   return { width, height, pixels };
 }
 
-export function brightnessStats(png, box) {
+function lumaAt(pixels, o) {
+  return 0.2126 * pixels[o] + 0.7152 * pixels[o + 1] + 0.0722 * pixels[o + 2];
+}
+
+function boxBounds(png, box) {
+  const { width, height } = png;
+  return {
+    x0: Math.max(0, Math.floor((box?.x0 ?? 0) * width)),
+    x1: Math.min(width, Math.ceil((box?.x1 ?? 1) * width)),
+    y0: Math.max(0, Math.floor((box?.y0 ?? 0) * height)),
+    y1: Math.min(height, Math.ceil((box?.y1 ?? 1) * height)),
+  };
+}
+
+// 遍历矩形区域内的像素（x, y, luma, width, height），各统计函数共用
+function eachPixel(png, box, visit) {
   const { width, height, pixels } = png;
-  const x0 = Math.max(0, Math.floor((box?.x0 ?? 0) * width));
-  const x1 = Math.min(width, Math.ceil((box?.x1 ?? 1) * width));
-  const y0 = Math.max(0, Math.floor((box?.y0 ?? 0) * height));
-  const y1 = Math.min(height, Math.ceil((box?.y1 ?? 1) * height));
+  const { x0, x1, y0, y1 } = boxBounds(png, box);
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      visit(x, y, lumaAt(pixels, (y * width + x) * 4), width, height);
+    }
+  }
+}
+
+export function brightnessStats(png, box) {
   let bright = 0, total = 0, sum = 0;
+  eachPixel(png, box, (x, y, l) => {
+    sum += l;
+    total++;
+    if (l > 90) bright++;
+  });
+  return { bright, total, brightRatio: total ? bright / total : 0, meanLuma: total ? sum / total : 0 };
+}
+
+// 亮度加权质心（归一化 0..1），用于判断画面上下翻转
+export function brightCentroid(png, box, threshold = 45) {
+  let sum = 0, sumY = 0, sumX = 0;
+  eachPixel(png, box, (x, y, l, width, height) => {
+    if (l <= threshold) return;
+    const w = l - threshold;
+    sum += w; sumX += w * (x / width); sumY += w * (y / height);
+  });
+  return { x: sum ? sumX / sum : 0, y: sum ? sumY / sum : 0, mass: sum };
+}
+
+// 归一化逐行亮度剖面（0..1），用于验证翻转前后画面关于水平轴对称
+export function verticalProfile(png, box) {
+  const { y0, y1 } = boxBounds(png, box);
+  const rows = new Array(y1 - y0).fill(0);
+  eachPixel(png, box, (x, y, l) => { rows[y - y0] += l; });
+  const max = Math.max(...rows, 1e-6);
+  return rows.map((v) => v / max);
+}
+
+export function pearson(a, b) {
+  const n = Math.min(a.length, b.length);
+  let ma = 0, mb = 0;
+  for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; }
+  ma /= n; mb /= n;
+  let cov = 0, va = 0, vb = 0;
+  for (let i = 0; i < n; i++) {
+    const da = a[i] - ma, db = b[i] - mb;
+    cov += da * db; va += da * da; vb += db * db;
+  }
+  return cov / Math.sqrt((va || 1e-9) * (vb || 1e-9));
+}
+
+// 两帧亮度差异：像素平均绝对亮度差（0..1）
+export function frameDiff(a, b, box) {
+  if (a.width !== b.width || a.height !== b.height) throw new Error('size mismatch');
+  const { width, pixels } = a;
+  const { x0, x1, y0, y1 } = boxBounds(a, box);
+  let sum = 0, total = 0, changed = 0;
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
       const o = (y * width + x) * 4;
-      const l = 0.2126 * pixels[o] + 0.7152 * pixels[o + 1] + 0.0722 * pixels[o + 2];
-      sum += l;
-      total++;
-      if (l > 90) bright++;
+      const d = Math.abs(lumaAt(pixels, o) - lumaAt(b.pixels, o));
+      sum += d; total++;
+      if (d > 30) changed++;
     }
   }
-  return { bright, total, brightRatio: total ? bright / total : 0, meanLuma: total ? sum / total : 0 };
+  return { mean: total ? sum / total / 255 : 0, changedRatio: total ? changed / total : 0 };
 }

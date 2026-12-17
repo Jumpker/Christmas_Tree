@@ -15,7 +15,7 @@
 | `third_party/diamond-starlight-tree/` | 参考工程原始副本（保留 MIT 许可与素材） |
 | `android/` | Android WebView 壳（Java）+ Gradle 工程 + 固定签名密钥 |
 | `scripts/` | `serve-web.mjs`（本地调试服务）、`build-apk.mjs`（一键构建 APK）、`generate-icons.ps1`（生成启动图标） |
-| `tests/` | 单测（构图/设置纯函数）、浏览器无头测试（Edge + CDP）、模拟器冒烟测试（adb） |
+| `tests/` | 单测（构图/设置/方向映射纯函数）、浏览器无头测试（Edge + CDP）、模拟器冒烟测试（adb） |
 | `artifacts/` | 测试截图等产物（已 gitignore） |
 
 ## 开发与构建
@@ -39,8 +39,8 @@ npm run build:apk
 ## 测试
 
 ```bash
-npm run test:unit      # 构图与设置持久化纯函数单测（node --test）
-npm run test:browser   # headless Edge 集成测试：竖屏渲染、开场跳过、主题切换/持久化、菜单自动收起（软件渲染约 45~70s）
+npm run test:unit      # 构图/设置持久化/方向映射纯函数单测（node --test）
+npm run test:browser   # headless Edge 集成测试：竖屏渲染、开场跳过、主题/翻转持久化、重置、触摸拖拽旋转、聚拢/散开/银河雨/烟花按钮、菜单自动收起（软件渲染约 2~3 分钟）
 npm run test:emulator  # 模拟器冒烟（需先构建 APK 并启动模拟器，默认 emulator-5554，可用 ANDROID_SERIAL 指定）
 ```
 
@@ -55,7 +55,7 @@ npm run test:emulator  # 模拟器冒烟（需先构建 APK 并启动模拟器�
 
 - [x] T1 #14 最小可安装竖屏树 APK：Android WebView 壳 + 竖屏自适应构图 + 构建脚本 + 浏览器/模拟器验收（已通过单测、Edge 竖屏渲染测试、Pixel 8a 模拟器离线冒烟）
 - [x] T2 #15 开场动画与主题切换（含持久化）：11 秒开场（触摸跳过、不循环）+ 四主题切换（`localStorage` 持久化）+ 极简自动收起菜单（4s 无操作收起，右上角呼出）
-- [ ] T3 #16 极简菜单完善、画面翻转与触摸兜底
+- [x] T3 #16 极简菜单完善、画面翻转与触摸兜底：翻转仅旋转 3D 画面 180°（UI 保持正向）并持久化；重播开场/重置设置；触摸拖拽旋转（翻转后方向映射一致）；聚拢/散开/银河雨/烟花按钮（已通过单测、Edge 浏览器集成测试）
 - [ ] T4 #17 前摄手势识别、限流、权限与动作映射
 - [ ] T5 #18 画质档位与自适应性能
 - [ ] T6 #19 荣耀 80GT 真机验收与最终交付

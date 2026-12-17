@@ -40,18 +40,36 @@
   <!-- 右上角呼出按钮：菜单几秒无操作自动收起，点这里再次呼出 -->
   <button class="dock-tab" id="toggleUiBtn" type="button" aria-controls="controlDock" aria-expanded="false" title="打开菜单">✦ 菜单</button>
 
-  <!-- 极简主题菜单（默认收起；T3+ 在此继续扩展翻转/手势/画质/重播/重置） -->
-  <aside class="dock ui-hidden" id="controlDock" aria-label="星海主题菜单" aria-hidden="true">
+  <!-- 极简菜单：默认收起、几秒无操作自动收起；T4/T5 再扩展手势/画质 -->
+  <aside class="dock ui-hidden" id="controlDock" aria-label="星钻菜单" aria-hidden="true">
     <div class="dock-head">
-      <span class="dock-title">星海主题</span>
+      <span class="dock-title">星钻菜单</span>
       <button class="dock-close" id="closeDockBtn" type="button" title="收起菜单">收起 ❯</button>
     </div>
     <div class="dock-section">
+      <span class="section-label">星海主题</span>
       <div class="pill-grid" id="themeGroup">
         <button class="pill active" type="button" data-theme="silver">星海银钻</button>
         <button class="pill" type="button" data-theme="champagne">香槟金钻</button>
         <button class="pill" type="button" data-theme="rose">玫瑰粉钻</button>
         <button class="pill" type="button" data-theme="emerald">祖母绿夜</button>
+      </div>
+    </div>
+    <div class="dock-section">
+      <span class="section-label">画面与开场</span>
+      <div class="pill-grid" id="sceneGroup">
+        <button class="pill" id="flipBtn" type="button" aria-pressed="false">翻转画面</button>
+        <button class="pill" id="replayBtn" type="button">重播开场</button>
+        <button class="pill" id="resetBtn" type="button">重置设置</button>
+      </div>
+    </div>
+    <div class="dock-section">
+      <span class="section-label">星海特效</span>
+      <div class="pill-grid" id="actionGroup">
+        <button class="pill" id="gatherBtn" type="button">聚拢</button>
+        <button class="pill" id="scatterBtn" type="button">散开</button>
+        <button class="pill" id="rainBtn" type="button">银河雨</button>
+        <button class="pill" id="fireworkBtn" type="button">烟花</button>
       </div>
     </div>
   </aside>

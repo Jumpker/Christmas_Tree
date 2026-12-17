@@ -9,13 +9,14 @@
 - 位置：
   - `third_party/diamond-starlight-tree/`：参考工程副本（保留原始许可与素材，作为移动化改造基线）。
   - `web/`：在参考工程基础上改造得到的手机端场景资源（由 `scripts/build-apk.mjs` 打包进 APK 的本地资源）。
-- 本仓库对参考工程的主要改动（T1–T2）：
+- 本仓库对参考工程的主要改动（T1–T3）：
   - 删除桌面启动脚本（`打开星钻圣诞树.bat`、`打开星钻圣诞树.command`）与 `.gitattributes`；
   - 新增 `web/js/framing.js`：按视口宽高比计算竖屏构图（相机距离、相机高度、注视点、树高占比）；
   - 修改 `web/js/scene.js`：接入自适应构图，新增首帧就绪与开场完成标记/日志（`[starlight] scene-ready`、`[starlight] intro-complete`）；
   - 修改 `web/index.html`：`viewport-fit=cover`、`theme-color`、favicon；
   - 新增 `web/assets/favicon.svg`；其余素材（含 `diamond-frame.png`、`note-paper.png`）来自参考工程；
-  - 新增 `web/js/settings.js`、改造 `web/js/interact.js` 与 `web/style.css`（T2）：开场触摸跳过（`scene.skipIntro`）、四套主题切换与 `localStorage` 持久化、仅含主题选项的极简自动收起菜单（4 秒无操作隐藏、右上角呼出）；
+  - 新增 `web/js/settings.js`、改造 `web/js/interact.js` 与 `web/style.css`（T2/T3）：开场触摸跳过（`scene.skipIntro`）、四套主题切换与 `localStorage` 持久化、极简自动收起菜单（4 秒无操作隐藏、右上角呼出）；
+  - 新增 `web/js/rotation.js`、扩展 `settings`（`flip` 持久化）、改造 `web/js/interact.js`、`web/js/scene.js`（相机绕视线滚转 180°，`setFlip`）与菜单（T3）：画面翻转（3D 画面旋转 180° 而 UI 保持正向）、重播开场、重置设置、触摸拖拽旋转（翻转后方向映射一致）、聚拢/散开/银河雨/烟花按钮；
   - 新增 `web/THIRD_PARTY_NOTICES.md`：本声明副本，随 APK 本地资源一起分发。
 
 ### MIT License（diamond-starlight-tree）

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { openAppPage, ROOT } from '../helpers/browser-app.mjs';
 import { waitFor, delay, savePng } from '../helpers/edge.mjs';
 import { decodePng, brightnessStats } from '../helpers/png.mjs';
+import { tap, tapElement, dispatchPointer } from '../helpers/ui.mjs';
 import { THEMES } from '../../web/js/config.js';
 import { THEME_KEYS, SETTINGS_KEY } from '../../web/js/settings.js';
 
@@ -16,35 +17,6 @@ const THEME_CSS_VARS = {
   bgBot: '--bg-bot',
   titleGlow: '--title-glow',
 };
-
-async function tap(cdp, x, y) {
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-}
-
-async function tapElement(page, selector) {
-  const p = await page.cdp.evaluate(`(() => {
-    const el = document.querySelector(${JSON.stringify(selector)});
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  })()`);
-  assert.ok(p, `element not found: ${selector}`);
-  await tap(page.cdp, p.x, p.y);
-}
-
-// 在页面内同步派发 pointerdown（与真实触摸同一条监听路径），避免软件渲染卡顿下与计时器竞争
-async function dispatchPointer(page, x, y, selector) {
-  return page.cdp.evaluate(`(() => {
-    const el = ${selector ? `document.querySelector(${JSON.stringify(selector)})` : `document.elementFromPoint(${x}, ${y}) || document.body`};
-    if (!el) return false;
-    el.dispatchEvent(new PointerEvent('pointerdown', {
-      bubbles: true, cancelable: true, clientX: ${x}, clientY: ${y},
-      pointerId: 1, pointerType: 'touch', isPrimary: true,
-    }));
-    return !document.getElementById('controlDock').classList.contains('ui-hidden');
-  })()`);
-}
 
 test('T2: intro skips on touch, themes switch and persist, menu auto-hides and re-opens', { timeout: 240000 }, async () => {
   const { page, close } = await openAppPage();
@@ -93,7 +65,7 @@ test('T2: intro skips on touch, themes switch and persist, menu auto-hides and r
     })()`);
     assert.equal(initial.hidden, true, 'menu should start hidden');
     assert.deepEqual(initial.themes, THEME_KEYS);
-    assert.ok(!/照片|音乐|手势|翻转|画质|重播|重置/.test(initial.text), `menu exposes out-of-scope entries: ${initial.text}`);
+    assert.ok(!/照片|音乐|手势|画质/.test(initial.text), `menu exposes out-of-scope entries: ${initial.text}`);
 
     await tap(page.cdp, initial.btn.x, initial.btn.y);
     await waitFor(
@@ -120,7 +92,7 @@ test('T2: intro skips on touch, themes switch and persist, menu auto-hides and r
         assert.equal(state.vars[field], THEMES[theme][field], `${name} for ${theme}`);
       }
       assert.deepEqual(state.active, [theme], `active pill for ${theme}`);
-      assert.deepEqual(state.stored, { theme }, `persisted theme for ${theme}`);
+      assert.deepEqual(state.stored, { theme, flip: false }, `persisted theme for ${theme}`);
     }
 
     // 4) 刷新后主题选择保留
