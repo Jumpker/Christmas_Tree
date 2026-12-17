@@ -206,6 +206,11 @@ export function createStarlightScene(container, onPhotoClick) {
   // 主题、形态与开场导演状态机
   let activeTheme = 'silver', activeShape = 'tree', introTime = 0, introLandedBurst = false;
 
+  function markIntro(state, message) {
+    container.dataset.starlightIntro = state;
+    if (message) console.info(message);
+  }
+
   function replayIntro() {
     introTime = 0;
     introLandedBurst = false;
@@ -219,11 +224,20 @@ export function createStarlightScene(container, onPhotoClick) {
     effects.resetTrail();
     photoGroup.children.forEach((cg) => cg.scale.setScalar(0.001));
     if (activeShape !== 'tree') setShape('tree');
+    markIntro('playing');
+  }
+
+  // 触摸跳过开场：直接切到落定后的稳定树展示状态（幂等；已播完则不再重复）
+  function skipIntro() {
+    if (container.dataset.starlightIntro === 'done') return;
+    introTime = LEAD_END + 1.0;
+    markIntro('done', '[starlight] intro-skipped');
   }
 
   function setTheme(key) {
     if (!THEMES[key]) return;
     activeTheme = key;
+    document.documentElement.dataset.theme = key;
     const th = THEMES[key];
     document.documentElement.style.setProperty('--bg-top', th.bgTop);
     document.documentElement.style.setProperty('--bg-mid', th.bgMid);
@@ -340,9 +354,8 @@ export function createStarlightScene(container, onPhotoClick) {
     const elapsed = clock.elapsedTime;
     introTime += dt;
     // 开场完成标记：供自动化冒烟与原生壳判断场景已完整呈现（树身长满 + 顶星绽放）
-    if (!container.dataset.starlightIntro && introTime >= LEAD_END + 1.0) {
-      container.dataset.starlightIntro = 'done';
-      console.info('[starlight] intro-complete');
+    if (container.dataset.starlightIntro !== 'done' && introTime >= LEAD_END + 1.0) {
+      markIntro('done', '[starlight] intro-complete');
     }
 
     treeMat.uniforms.uTime.value = elapsed;
@@ -430,7 +443,7 @@ export function createStarlightScene(container, onPhotoClick) {
   console.info('[starlight] scene-ready');
 
   return {
-    setTheme, setShape, setPhotosVisible, setPhotoHiddenIndex, getPhotoScreenOffset, replayIntro, rebuildPhotos,
+    setTheme, setShape, setPhotosVisible, setPhotoHiddenIndex, getPhotoScreenOffset, replayIntro, skipIntro, rebuildPhotos,
     triggerDiamondRain: () => effects.triggerDiamondRain(8.0),
     triggerSanta: () => santa.launchSanta(),
     spawnFirework: () => effects.spawnFirework(),

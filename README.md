@@ -39,8 +39,8 @@ npm run build:apk
 ## 测试
 
 ```bash
-npm run test:unit      # 构图纯函数单测（node --test）
-npm run test:browser   # headless Edge 竖屏视口渲染 + 截图断言（软件渲染约 60s）
+npm run test:unit      # 构图与设置持久化纯函数单测（node --test）
+npm run test:browser   # headless Edge 集成测试：竖屏渲染、开场跳过、主题切换/持久化、菜单自动收起（软件渲染约 45~70s）
 npm run test:emulator  # 模拟器冒烟（需先构建 APK 并启动模拟器，默认 emulator-5554，可用 ANDROID_SERIAL 指定）
 ```
 
@@ -54,7 +54,7 @@ npm run test:emulator  # 模拟器冒烟（需先构建 APK 并启动模拟器�
 ## 当前进度（规格 #13）
 
 - [x] T1 #14 最小可安装竖屏树 APK：Android WebView 壳 + 竖屏自适应构图 + 构建脚本 + 浏览器/模拟器验收（已通过单测、Edge 竖屏渲染测试、Pixel 8a 模拟器离线冒烟）
-- [ ] T2 #15 开场动画与主题切换（含持久化）
+- [x] T2 #15 开场动画与主题切换（含持久化）：11 秒开场（触摸跳过、不循环）+ 四主题切换（`localStorage` 持久化）+ 极简自动收起菜单（4s 无操作收起，右上角呼出）
 - [ ] T3 #16 极简菜单完善、画面翻转与触摸兜底
 - [ ] T4 #17 前摄手势识别、限流、权限与动作映射
 - [ ] T5 #18 画质档位与自适应性能
