@@ -27,6 +27,7 @@ const SEA_DUR = 3.8;      // 银河从漩涡中心慢慢绽开耗时
 const LEAD_START = 1.6;   // 银河绽开近半时，领航星从容起飞
 const LEAD_DUR = 7.8;     // 领航星优雅缓慢盘旋上升耗时（比之前慢一倍）
 const LEAD_END = LEAD_START + LEAD_DUR; // 9.4s 落定树顶
+const INTRO_DONE_AT = LEAD_END + 1.0;
 
 export function createStarlightScene(container, onPhotoClick) {
   const scene = new THREE.Scene();
@@ -211,6 +212,10 @@ export function createStarlightScene(container, onPhotoClick) {
     if (message) console.info(message);
   }
 
+  function isIntroDone() {
+    return container.dataset.starlightIntro === 'done';
+  }
+
   function replayIntro() {
     introTime = 0;
     introLandedBurst = false;
@@ -229,8 +234,8 @@ export function createStarlightScene(container, onPhotoClick) {
 
   // 触摸跳过开场：直接切到落定后的稳定树展示状态（幂等；已播完则不再重复）
   function skipIntro() {
-    if (container.dataset.starlightIntro === 'done') return;
-    introTime = LEAD_END + 1.0;
+    if (isIntroDone()) return;
+    introTime = INTRO_DONE_AT;
     markIntro('done', '[starlight] intro-skipped');
   }
 
@@ -354,7 +359,7 @@ export function createStarlightScene(container, onPhotoClick) {
     const elapsed = clock.elapsedTime;
     introTime += dt;
     // 开场完成标记：供自动化冒烟与原生壳判断场景已完整呈现（树身长满 + 顶星绽放）
-    if (container.dataset.starlightIntro !== 'done' && introTime >= LEAD_END + 1.0) {
+    if (!isIntroDone() && introTime >= INTRO_DONE_AT) {
       markIntro('done', '[starlight] intro-complete');
     }
 

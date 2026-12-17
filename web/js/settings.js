@@ -1,5 +1,7 @@
 // 星钻圣诞树 · 本地设置持久化（纯逻辑，可在 Node 中单测）
-export const THEME_KEYS = ['silver', 'champagne', 'rose', 'emerald'];
+import { THEMES } from './config.js';
+
+export const THEME_KEYS = Object.keys(THEMES);
 export const SETTINGS_KEY = 'starlight.settings.v1';
 export const DEFAULT_SETTINGS = Object.freeze({ theme: 'silver' });
 

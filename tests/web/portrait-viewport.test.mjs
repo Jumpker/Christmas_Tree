@@ -1,23 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createWebServer } from '../../scripts/serve-web.mjs';
-import { launchEdgePage, waitFor, delay, savePng } from '../helpers/edge.mjs';
+import { waitFor, delay, savePng } from '../helpers/edge.mjs';
 import { decodePng, brightnessStats } from '../helpers/png.mjs';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..', '..');
+import { openAppPage, ROOT } from '../helpers/browser-app.mjs';
 
 test('portrait phone viewport renders the starlight tree with no console errors', { timeout: 120000 }, async () => {
-  const server = createWebServer({ root: path.join(ROOT, 'web') });
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
-  });
-  const port = server.address().port;
-  const url = `http://127.0.0.1:${port}/index.html`;
-  const page = await launchEdgePage({ url, width: 393, height: 873, deviceScaleFactor: 2.75, mobile: true });
+  const { page, close } = await openAppPage();
   try {
     // 1) 页面进入场景初始化并打印 scene-ready 标记（证明 WebGL 场景已创建）
     await waitFor(
@@ -78,7 +67,6 @@ test('portrait phone viewport renders the starlight tree with no console errors'
     // 4) 无任何 console.error / 未捕获异常 / 资源加载错误
     assert.deepEqual(page.errors, [], `browser errors:\n${page.errors.join('\n')}`);
   } finally {
-    await page.close();
-    await new Promise((resolve) => server.close(resolve));
+    await close();
   }
 });

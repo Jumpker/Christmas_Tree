@@ -10,6 +10,7 @@ const closeBtn = $('closeDockBtn');
 const toastEl = $('toast');
 
 const MENU_IDLE_MS = 4000;
+const CORNER_ZONE_PX = 96;
 
 let toastTimer = null;
 function showToast(msg) {
@@ -20,20 +21,20 @@ function showToast(msg) {
 }
 
 const app = createStarlightScene(container, () => {});
-const settings = loadSettings(window.localStorage);
+const settings = loadSettings();
 
 let currentTheme = 'silver';
 let menuOpen = false;
 let menuIdleTimer = null;
 
-function applyTheme(theme, { persist = false } = {}) {
+function applyTheme(theme, persist = false) {
   const next = normalizeSettings({ theme });
   currentTheme = next.theme;
   app.setTheme(currentTheme);
   document.querySelectorAll('#themeGroup .pill').forEach((b) => {
     b.classList.toggle('active', b.dataset.theme === currentTheme);
   });
-  if (persist) saveSettings({ theme: currentTheme }, window.localStorage);
+  if (persist) saveSettings({ theme: currentTheme });
 }
 applyTheme(settings.theme);
 
@@ -74,16 +75,20 @@ closeBtn.addEventListener('click', () => setMenuOpen(false));
 $('themeGroup').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-theme]');
   if (!btn) return;
-  applyTheme(btn.dataset.theme, { persist: true });
+  applyTheme(btn.dataset.theme, true);
   showToast(`已切换星海主题：${btn.textContent}`);
   scheduleMenuIdle();
 });
 
-// 菜单内任意操作重置自动收起计时；点菜单外区域立即收起
+// 菜单内任意操作重置自动收起计时；点菜单外区域收起；菜单收起时点屏幕右上角可呼出
 dock.addEventListener('pointerdown', scheduleMenuIdle);
 dock.addEventListener('keydown', scheduleMenuIdle);
 window.addEventListener('pointerdown', (e) => {
-  if (!menuOpen) return;
-  if (dock.contains(e.target) || toggleBtn.contains(e.target)) return;
-  setMenuOpen(false);
+  if (menuOpen) {
+    if (dock.contains(e.target) || toggleBtn.contains(e.target)) return;
+    setMenuOpen(false);
+    return;
+  }
+  const inCorner = e.clientX >= window.innerWidth - CORNER_ZONE_PX && e.clientY <= CORNER_ZONE_PX;
+  if (inCorner) setMenuOpen(true);
 }, { capture: true });

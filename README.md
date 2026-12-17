@@ -15,7 +15,7 @@
 | `third_party/diamond-starlight-tree/` | 参考工程原始副本（保留 MIT 许可与素材） |
 | `android/` | Android WebView 壳（Java）+ Gradle 工程 + 固定签名密钥 |
 | `scripts/` | `serve-web.mjs`（本地调试服务）、`build-apk.mjs`（一键构建 APK）、`generate-icons.ps1`（生成启动图标） |
-| `tests/` | 单测（构图纯函数）、浏览器无头测试（Edge + CDP）、模拟器冒烟测试（adb） |
+| `tests/` | 单测（构图/设置纯函数）、浏览器无头测试（Edge + CDP）、模拟器冒烟测试（adb） |
 | `artifacts/` | 测试截图等产物（已 gitignore） |
 
 ## 开发与构建
