@@ -1,0 +1,15 @@
+{
+  "name": "christmas-tree",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "星钻圣诞树 Android 应用（WebView 壳 + 本地 WebGL 场景）",
+  "scripts": {
+    "dev:web": "node scripts/serve-web.mjs",
+    "test": "node --test tests/unit/framing.test.mjs tests/web/portrait-viewport.test.mjs",
+    "test:unit": "node --test tests/unit/framing.test.mjs",
+    "test:browser": "node --test tests/web/portrait-viewport.test.mjs",
+    "test:emulator": "node tests/emulator/smoke.mjs",
+    "build:apk": "node scripts/build-apk.mjs"
+  }
+}

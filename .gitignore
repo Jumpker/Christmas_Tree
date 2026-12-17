@@ -18,3 +18,21 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# Node
+node_modules/
+
+# Build / test artifacts
+artifacts/
+.tmp-*/
+.android/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/web/
+
+# local reference checkout
+.tmp-ref/
